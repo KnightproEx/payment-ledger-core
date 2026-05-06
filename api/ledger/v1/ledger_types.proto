@@ -1,0 +1,26 @@
+syntax = "proto3";
+package ledger.v1;
+
+enum EntryType {
+  DEBIT = 0;
+  CREDIT = 1;
+}
+
+message Account {
+  string id = 1;
+  uint32 ledger = 3;
+  // google.protobuf.Timestamp created_at = 4;
+}
+
+message Entry {
+  uint64 account_id = 1;
+  EntryType type = 2;     // DEBIT or CREDIT
+  uint64 amount = 3;      // integer, smallest unit (no decimals)
+}
+
+message Transaction {
+  string transaction_id = 1; // idempotency key (UUID)
+  repeated Entry entries = 2; // must be balanced
+  string reference = 4;       // e.g. "payment", "topup"
+  // google.protobuf.Timestamp created_at = 5;
+}

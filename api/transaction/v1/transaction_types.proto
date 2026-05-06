@@ -1,0 +1,26 @@
+syntax = "proto3";
+package transaction.v1;
+
+enum TransactionType {
+  P2P = 0;
+  DEPOSIT = 1;
+  WITHDRAWAL = 2;
+  GATEWAY = 3;
+}
+
+enum TransactionStatus {
+  PENDING = 0;
+  PROCESSING = 1;
+  SUCCESS = 2;
+  FAILED = 3;
+  CANCELLED = 4;
+}
+
+message Transaction {
+  string id = 1;
+  string source_wallet_id = 2;
+  string destination_wallet_id = 3;
+  uint64 amount = 4;
+  TransactionType type = 5;
+  TransactionStatus status = 6;
+}

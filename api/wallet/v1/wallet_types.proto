@@ -1,0 +1,11 @@
+syntax = "proto3";
+package wallet.v1;
+
+message Wallet {
+  string id = 1;
+}
+
+message Balance {
+  int64 available_balance = 1;
+  int64 pending_balance = 2;
+}

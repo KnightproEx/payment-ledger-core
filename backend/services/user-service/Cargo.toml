@@ -1,0 +1,17 @@
+[package]
+name = "user-service"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+proto = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde-custom.workspace = true
+service.workspace = true
+sqlx.workspace = true
+tokio = { workspace = true, features = ["full"] }
+tonic = { workspace = true }
+uuid = { workspace = true, features = ["v4"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+syntax = "proto3";
+package auth.v1;
+
+enum SubjectType {
+  USER = 0;
+  ADMIN = 1;
+}
+
+message TokenPair {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 access_expires_at = 3;
+  int64 refresh_expires_at = 4;
+}
+
+message Jwk {
+  string kid = 1;
+  string kty = 2;
+  string alg = 3;
+  string use = 4;
+  string n = 5;
+  string e = 6;
+}

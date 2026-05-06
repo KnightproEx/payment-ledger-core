@@ -1,0 +1,73 @@
+syntax = "proto3";
+package ledger.v1;
+
+import "ledger/v1/ledger_types.proto";
+// import "google/protobuf/timestamp.proto";
+
+message CreateAccountRequest {
+  string wallet_id = 1;
+  string currency_code = 2;
+}
+
+message CreateAccountResponse {}
+
+message CreateTransferRequest {
+  string source_wallet_id = 1;
+  string destination_wallet_id = 2;
+  uint64 amount = 3;
+  string currency_code = 4;
+}
+
+message CreateTransferResponse {
+  string transaction_id = 1;
+}
+
+message TopUpRequest {
+  string destination_wallet_id = 2;
+  uint64 amount = 3;
+  string currency_code = 4;
+}
+
+message TopUpResponse {
+  string transaction_id = 1;
+}
+
+message GetBalanceRequest {
+  string wallet_id = 1;
+  string currency_code = 2;
+}
+
+message GetBalanceResponse {
+  uint64 debits_pending = 1;
+  uint64 debits_posted = 2;
+  uint64 credits_pending = 3;
+  uint64 credits_posted = 4;
+}
+
+message GetTransactionsRequest {
+  string account_id = 1;
+  uint32 limit = 2;
+  uint32 offset = 3;
+}
+
+message GetTransactionsResponse {
+  repeated Transaction transactions = 1;
+}
+
+service LedgerService {
+  rpc CreateAccount(CreateAccountRequest)
+      returns (CreateAccountResponse);
+
+  rpc CreateTransfer(CreateTransferRequest)
+      returns (CreateTransferResponse);
+
+  rpc TopUp(TopUpRequest)
+      returns (TopUpResponse);
+
+  // TODO: Rename to lookup accounts and support multiple accounts
+  rpc GetBalance(GetBalanceRequest)
+      returns (GetBalanceResponse);
+
+  rpc GetTransactions(GetTransactionsRequest)
+      returns (GetTransactionsResponse);
+}

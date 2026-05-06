@@ -1,0 +1,34 @@
+syntax = "proto3";
+package auth.v1;
+
+import "auth/v1/auth_types.proto";
+
+message CreateCredentialsRequest {
+  string subject_id = 1;
+  SubjectType subject_type = 2;
+  string login_id = 3;
+  string password = 4;
+}
+
+message LoginRequest {
+  string login_id = 1;
+  string password = 2;
+  SubjectType subject_type = 3;
+}
+
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+message GetJwkRequest {}
+
+message GetJwkResponse {
+  repeated Jwk keys = 1;
+}
+
+service AuthService {
+  rpc CreateCredentials(CreateCredentialsRequest) returns (TokenPair);
+  rpc Login(LoginRequest) returns (TokenPair);
+  rpc Refresh(RefreshRequest) returns (TokenPair);
+  rpc GetJwk(GetJwkRequest) returns (GetJwkResponse);
+}

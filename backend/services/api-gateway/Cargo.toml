@@ -1,0 +1,29 @@
+[package]
+name = "api-gateway"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+auth.workspace = true
+axum.workspace = true
+axum.features = ["macros"]
+axum-cookie.workspace = true
+chrono.workspace = true
+proto.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde.features = ["derive"]
+serde_json.workspace = true
+service.workspace = true
+tokio.workspace = true
+tokio.features = ["full"]
+tonic.workspace = true
+tonic.features = ["transport"]
+tower-http.workspace = true
+tower-http.features = ["cors"]
+utoipa.workspace = true
+utoipa.features = ["yaml"]
+uuid.workspace = true
+
+[lints]
+workspace = true

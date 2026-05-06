@@ -1,0 +1,57 @@
+[workspace]
+resolver = "2"
+members = [
+    "lib/auth",
+    "lib/kafka",
+    "lib/proto",
+    "lib/serde-custom",
+    "lib/service",
+    "services/api-gateway",
+    "services/auth-service",
+    "services/ledger-service",
+    "services/transaction-service",
+    "services/user-service",
+    "services/wallet-service",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.lints.rust]
+missing_debug_implementations = "deny"
+
+[workspace.dependencies]
+argon2 = "0.5.3"
+auth.path = "lib/auth"
+axum = "0.8.8"
+axum-cookie = "0.2.4"
+base64 = "0.22.1"
+bigdecimal = "0.4.10"
+chrono = "0.4.44"
+clap.features = ["derive"]
+clap.version = "4.5.53"
+cn-tigerbeetle = "0.1.2"
+config = "0.15.22"
+jsonwebtoken = "10.3.0"
+num-traits = "0.2.19"
+prost = "0.14.3"
+prost-uuid = "0.2.0"
+proto.path = "lib/proto"
+rand = "0.10.0"
+rsa = "0.9.10"
+serde = "1.0.228"
+serde-custom.path = "lib/serde-custom"
+serde_json = "1.0.149"
+serde_yaml = "0.9.34"
+service.path = "lib/service"
+sqlx.version = "0.8.6"
+sqlx.features = ["postgres", "runtime-tokio", "macros", "uuid", "bigdecimal"]
+thiserror = "2.0.18"
+tokio = "1.50.0"
+tonic = "0.14.5"
+tonic-prost = "0.14.5"
+tonic-prost-build = "0.14.5"
+tower-http = "0.6.8"
+utoipa = "5.4.0"
+uuid = "1.20.0"

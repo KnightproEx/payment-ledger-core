@@ -1,0 +1,9 @@
+server:
+  host: "0.0.0.0"
+  port: 80
+
+remote:
+  auth-service: "http://auth-service:50051"
+  user-service: "http://user-service:50051"
+  wallet-service: "http://wallet-service:50051"
+  transaction-service: "http://transaction-service:50051"

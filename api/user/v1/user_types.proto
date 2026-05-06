@@ -1,0 +1,15 @@
+syntax = "proto3";
+package user.v1;
+
+message User {
+  string id = 1;
+  string email = 2;
+  string username = 3;
+}
+
+message TokenPair {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 access_expires_at = 3;
+  int64 refresh_expires_at = 4;
+}

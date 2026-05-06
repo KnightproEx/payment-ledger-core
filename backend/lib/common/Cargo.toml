@@ -1,0 +1,13 @@
+[package]
+name = "common"
+version.workspace = true
+edition.workspace = true
+
+[features]
+postgres = ["sqlx"]
+
+[dependencies]
+serde = { workspace = true }
+serde_yaml = { workspace = true }
+sqlx = { workspace = true, optional = true }
+thiserror = { workspace = true }

@@ -1,0 +1,6 @@
+{
+  "baseUrl": "http://localhost:4000",
+  "inactivityTimeoutMinutes": 14,
+  "absoluteTimeoutMinutes": 60,
+  "timeoutCountdownSeconds": 60
+}

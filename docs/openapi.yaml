@@ -1,0 +1,250 @@
+openapi: 3.1.0
+info:
+  title: Api Gateway
+  description: ''
+  license:
+    name: ''
+  version: 0.1.0
+paths:
+  /api/v1/auth/login:
+    post:
+      tags:
+      - auth
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: JWT Token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: Unauthorized
+        '502':
+          description: Bad gateway
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - auth
+      operationId: logout
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                default: null
+  /api/v1/auth/register:
+    post:
+      tags:
+      - auth
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        '200':
+          description: JWT Token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '502':
+          description: Bad gateway
+  /api/v1/me:
+    get:
+      tags:
+      - me
+      operationId: get_me
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          description: Unauthorized
+        '502':
+          description: Bad gateway
+      security:
+      - bearerAuth: []
+  /api/v1/transactions/p2p:
+    post:
+      tags:
+      - transactions
+      operationId: create_p2p_transfer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateP2pTransferRequest'
+        required: true
+      responses:
+        '200':
+          description: P2p
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateP2pTransferResponse'
+        '401':
+          description: Unauthorized
+        '502':
+          description: Bad gateway
+  /api/v1/transactions/top-up:
+    post:
+      tags:
+      - transactions
+      operationId: top_up
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopUpRequest'
+        required: true
+      responses:
+        '200':
+          description: Top up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopUpResponse'
+        '401':
+          description: Unauthorized
+        '502':
+          description: Bad gateway
+  /api/v1/wallets/balance:
+    get:
+      tags:
+      - wallets
+      operationId: get_balance
+      responses:
+        '200':
+          description: Current balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetBalanceResponse'
+        '401':
+          description: Unauthorized
+        '502':
+          description: Bad gateway
+      security:
+      - bearerAuth: []
+components:
+  schemas:
+    CreateP2pTransferRequest:
+      type: object
+      required:
+      - idempotency_key
+      - amount
+      - currency_code
+      - destination_phone_no
+      properties:
+        amount:
+          type: integer
+          format: int64
+          minimum: 0
+        currency_code:
+          type: string
+        destination_phone_no:
+          type: string
+        idempotency_key:
+          type: string
+    CreateP2pTransferResponse:
+      type: object
+    GetBalanceResponse:
+      type: object
+      required:
+      - available_balance
+      - pending_balance
+      properties:
+        available_balance:
+          type: integer
+          format: int64
+        pending_balance:
+          type: integer
+          format: int64
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+    MeResponse:
+      type: object
+      required:
+      - id
+      - email
+      - username
+      properties:
+        email:
+          type: string
+        id:
+          type: string
+        username:
+          type: string
+    RegisterRequest:
+      type: object
+      required:
+      - email
+      - username
+      - phone_no
+      - password
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        phone_no:
+          type: string
+        username:
+          type: string
+    TokenResponse:
+      type: object
+      required:
+      - access_token
+      - refresh_token
+      - access_expires_at
+      - refresh_expires_at
+      properties:
+        access_expires_at:
+          type: integer
+          format: int64
+        access_token:
+          type: string
+        refresh_expires_at:
+          type: integer
+          format: int64
+        refresh_token:
+          type: string
+    TopUpRequest:
+      type: object
+      required:
+      - idempotency_key
+      - amount
+      - currency_code
+      properties:
+        amount:
+          type: integer
+          format: int64
+          minimum: 0
+        currency_code:
+          type: string
+        idempotency_key:
+          type: string
+    TopUpResponse:
+      type: object

@@ -1,0 +1,14 @@
+server:
+  host: "0.0.0.0"
+  port: 50051
+
+database:
+  name: auth_db
+  host: db
+  port: 5432
+  username: user
+  password: password
+
+auth:
+  access-token-expiration: 3600
+  refresh-token-expiration: 7200

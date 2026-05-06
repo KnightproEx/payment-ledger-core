@@ -1,0 +1,172 @@
+x-service: &service
+  profiles: ["service"]
+  build:
+    context: ..
+    target: dev
+    dockerfile: docker/backend/Dockerfile.dev
+
+x-tigerbeetle: &tigerbeetle
+  image: ghcr.io/tigerbeetle/tigerbeetle:0.16.78
+  volumes:
+    - tigerbeetle-data:/data
+  security_opt:
+    - "seccomp=unconfined"
+
+name: payment-system
+services:
+  db:
+    profiles: ["infra"]
+    container_name: db
+    image: postgres:18
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d
+
+  # kafka:
+  #   profiles: ["infra"]
+  #   container_name: kafka
+  #   image: apache/kafka:4.2.0
+  #   environment:
+  #     KAFKA_NODE_ID: 1
+  #     KAFKA_PROCESS_ROLES: broker,controller
+  #     KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+  #     KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+  #     KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  #     KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+  #     KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+  #     KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+  #     KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+  #     KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+  #     KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+  #     KAFKA_NUM_PARTITIONS: 3
+  #   ports:
+  #     - "9092:9092"
+
+  init-tb:
+    container_name: init-tb
+    profiles: ["init"]
+    <<: *tigerbeetle
+    command: >
+      format
+      --cluster=0
+      --replica=0
+      --replica-count=1
+      /data/0_0.tigerbeetle
+
+  tb:
+    container_name: tb
+    profiles: ["infra"]
+    <<: *tigerbeetle
+    ports:
+      - "3000:3000"
+    # cap_add:
+    #   - IPC_LOCK
+    command: >
+      start
+      --addresses=0.0.0.0:3000
+      /data/0_0.tigerbeetle
+
+  api-gateway:
+    container_name: api-gateway
+    <<: *service
+    command: ["api-gateway"]
+    ports:
+      - "4000:80"
+    volumes:
+      - ../backend/services/api-gateway:/app/services/api-gateway
+      - ../backend/services/api-gateway/config.yaml:/app/config/config.yaml
+
+  auth-service:
+    container_name: auth-service
+    <<: *service
+    command: ["auth-service", "--has-secret"]
+    volumes:
+      - ../backend/services/auth-service:/app/services/auth-service
+      - ../backend/services/auth-service/config.yaml:/app/config/config.yaml
+      - ../backend/services/auth-service/secret.yaml:/app/config/secret.yaml
+
+  user-service:
+    container_name: user-service
+    <<: *service
+    command: ["user-service"]
+    volumes:
+      - ../backend/services/user-service:/app/services/user-service
+      - ../backend/services/user-service/config.yaml:/app/config/config.yaml
+
+  wallet-service:
+    container_name: wallet-service
+    <<: *service
+    command: ["wallet-service"]
+    volumes:
+      - ../backend/services/wallet-service:/app/services/wallet-service
+      - ../backend/services/wallet-service/config.yaml:/app/config/config.yaml
+
+  transaction-service:
+    container_name: transaction-service
+    <<: *service
+    command: ["transaction-service"]
+    volumes:
+      - ../backend/services/transaction-service:/app/services/transaction-service
+      - ../backend/services/transaction-service/config.yaml:/app/config/config.yaml
+
+  ledger-service:
+    container_name: ledger-service
+    <<: *service
+    command: ["ledger-service"]
+    security_opt:
+      - "seccomp=unconfined"
+    volumes:
+      - ../backend/services/ledger-service:/app/services/ledger-service
+      - ../backend/services/ledger-service/config.yaml:/app/config/config.yaml
+
+  user-portal:
+    container_name: user-portal
+    profiles: ["service"]
+    build:
+      context: ..
+      target: dev
+      dockerfile: docker/frontend/Dockerfile.dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../frontend/apps/user-portal:/app/apps/user-portal
+      - ../frontend/packages/ui:/app/packages/ui
+
+  # web-prod:
+  #   container_name: web-prod
+  #   profiles: ["prod"]
+  #   build:
+  #     context: ..
+  #     target: release
+  #     dockerfile: docker/frontend/Dockerfile
+  #   ports:
+  #     - "5174:80"
+  #   volumes:
+  #     - ../frontend/apps/user-portal/config.json:/usr/share/nginx/html/config.json
+
+  # auth-service-prod:
+  #   container_name: auth-service-prod
+  #   profiles: ["prod"]
+  #   command: ["serve", "--config-file", "/app/config/config.yaml", "--secret-file", "/app/config/secret.yaml"]
+  #   build:
+  #     context: ..
+  #     target: release
+  #     dockerfile: docker/backend/Dockerfile
+  #     args:
+  #       SERVICE_NAME: auth-service
+  #       TARGET_ARCH: x86_64-unknown-linux-musl
+  #       BUILD_PLATFORM: linux/amd64
+  #   volumes:
+  #     - ../backend/services/auth-service/config.yaml:/app/config/config.yaml
+  #     - ../backend/services/auth-service/secret.yaml:/app/config/secret.yaml
+
+volumes:
+  db-data:
+  tigerbeetle-data:
+  registry-data:

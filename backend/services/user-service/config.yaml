@@ -1,0 +1,14 @@
+server:
+  host: "0.0.0.0"
+  port: 50051
+
+database:
+  name: user_db
+  host: db
+  port: 5432
+  username: user
+  password: password
+
+remote:
+  auth-service: "http://auth-service:50051"
+  wallet-service: "http://wallet-service:50051"

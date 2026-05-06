@@ -1,0 +1,38 @@
+FROM rust:1.94.1 AS deps
+WORKDIR /app
+
+ENV CARGO_INCREMENTAL=0
+
+# Install cargo-chef
+RUN cargo install cargo-chef
+
+# Copy workspace manifests only (for dependency analysis)
+COPY backend/Cargo.toml backend/Cargo.lock ./
+COPY backend/lib ./lib
+COPY backend/services ./services
+
+# Generate dependency recipe (detects all crates automatically)
+RUN cargo chef prepare --recipe-path recipe.json
+
+# Build all dependencies (cached layer)
+RUN cargo chef cook --recipe-path recipe.json
+
+# -----------------------
+FROM rust:1.94.1 AS dev
+WORKDIR /app
+
+# Install protoc for prost-build / protobuf generation
+RUN apt-get update && apt-get install -y protobuf-compiler && rm -rf /var/lib/apt/lists/*
+
+# Install cargo-watch for hot reload
+RUN cargo install cargo-watch
+
+COPY --from=deps /app/target /app/target
+COPY --from=deps /usr/local/cargo /usr/local/cargo
+COPY backend .
+COPY api /api
+COPY docker/backend/entrypoint.sh /entrypoint.sh
+
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

@@ -1,0 +1,20 @@
+[package]
+name = "ledger-service"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bigdecimal.workspace = true
+chrono = { workspace = true }
+cn-tigerbeetle = { workspace = true }
+num-traits.workspace = true
+proto = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+service.workspace = true
+sqlx.workspace = true
+tokio = { workspace = true, features = ["full"] }
+tonic = { workspace = true }
+uuid.workspace = true
+
+[lints]
+workspace = true

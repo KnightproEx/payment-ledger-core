@@ -1,0 +1,27 @@
+syntax = "proto3";
+package wallet.v1;
+
+import "wallet/v1/wallet_types.proto";
+
+message CreateWalletRequest {
+  string user_id = 1;
+  string currency_code = 2;
+}
+
+message CreateWalletResponse {}
+
+message GetWalletRequest {
+  string user_id = 1;
+  string currency_code = 2;
+}
+
+message GetBalanceRequest {
+  string user_id = 1;
+  string currency_code = 2;
+}
+
+service WalletService {
+  rpc CreateWallet(CreateWalletRequest) returns (CreateWalletResponse);
+  rpc GetWallet(GetWalletRequest) returns (Wallet);
+  rpc GetBalance(GetBalanceRequest) returns (Balance);
+}

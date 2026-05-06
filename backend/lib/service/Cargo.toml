@@ -1,0 +1,23 @@
+[package]
+name = "service"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum.workspace = true
+axum-cookie.workspace = true
+clap.workspace = true
+config.workspace = true
+serde.workspace = true
+serde_yaml.workspace = true
+sqlx.workspace = true
+sqlx.features = ["postgres"]
+thiserror.workspace = true
+tokio.workspace = true
+tonic = { workspace = true, features = ["transport"] }
+tower-http.workspace = true
+tower-http.features = ["catch-panic"]
+utoipa.workspace = true
+
+[lints]
+workspace = true

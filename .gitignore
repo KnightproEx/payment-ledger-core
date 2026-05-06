@@ -1,0 +1,10 @@
+# Devenv
+.devenv
+
+# direnv
+.direnv
+
+# pre-commit
+.pre-commit-config.yaml
+
+.DS_Store

@@ -1,0 +1,31 @@
+syntax = "proto3";
+package transaction.v1;
+
+import "transaction/v1/transaction_types.proto";
+
+message CreateP2pTransferRequest {
+  string source_user_id = 1;
+  string destination_phone_no = 2;
+  uint64 amount = 3;
+  string idempotency_key = 4;
+  string currency_code = 5;
+}
+
+message GetTransactionRequest {
+  string transaction_id = 1;
+}
+
+message TopUpRequest {
+  string user_id = 1;
+  uint64 amount = 2;
+  string idempotency_key = 3;
+  string currency_code = 4;
+}
+
+message TransactionResponse {}
+
+service TransactionService {
+  rpc CreateP2pTransfer(CreateP2pTransferRequest) returns (TransactionResponse);
+  rpc GetTransaction(GetTransactionRequest) returns (Transaction);
+  rpc TopUp(TopUpRequest) returns (TransactionResponse);
+}
